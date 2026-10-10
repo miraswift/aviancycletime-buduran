@@ -107,15 +107,18 @@
                                             $dosingData = [];
                                             $adjustDosingData = [];
                                             $durationData = [];
+                                            $feedingDurationData = [];
 
                                             foreach ($rawDosingData as $row) {
-                                                $strName = trim(preg_replace('/\s*\d+\s*$/', '', $row['name_equipment']));
+                                                $strName = trim(preg_replace('/\s*\d+\s*$/', '', $row['name_equipment'])) . $row['line_equipment'] . '+';
 
                                                 $dosingData[$row['no_batch']][$row['name_equipment']][$row['line_equipment']] = $row['actual_equipment'];
 
                                                 $adjustDosingData[$row['no_batch']][$row['name_equipment']][$row['line_equipment']] = $row['is_adjusted'];
 
                                                 $durationData[$row['no_batch']][$strName] = $row['duration_equipment'];
+
+                                                $feedingDurationData[$row['no_batch']][$strName] = $row['duration_equipment'];
 
                                                 if ($row['type_equipment'] == 'DOSSING' && $row['status_equipment'] == 'ON') {
                                                     // Save dossing first;
@@ -180,6 +183,99 @@
                                                     }
                                                 }
 
+                                                // $feedingTimeL1 = '00:00:00';
+                                                // $feedingTimeL12 = '00:00:00';
+                                                // $feedingTimeL2 = '00:00:00';
+
+                                                // dd($feedingDurationData);
+
+                                                // foreach ($feedingDurationData[$no_batch] ?? [] as $name => $duration) {
+                                                //     if (stripos($name, 'FEEDING') !== false && str_contains($name, "L1+")) {
+                                                //         $feedingTimeL1 = strtotime($feedingTimeL1) -
+                                                //             strtotime('00:00:00') +
+                                                //             strtotime($duration[0]) -
+                                                //             strtotime('00:00:00');
+                                                //     }
+                                                // }
+
+                                                // foreach ($feedingDurationData[$no_batch] ?? [] as $name => $duration) {
+                                                //     if (stripos($name, 'FEEDING') !== false && str_contains($name, "L1-2+")) {
+                                                //         $feedingTimeL12 = strtotime($feedingTimeL12) -
+                                                //             strtotime('00:00:00') +
+                                                //             strtotime($duration[0]) -
+                                                //             strtotime('00:00:00');
+                                                //     }
+                                                // }
+
+                                                // foreach ($feedingDurationData[$no_batch] ?? [] as $name => $duration) {
+                                                //     if (stripos($name, 'FEEDING') !== false && str_contains($name, "L2+")) {
+                                                //         $feedingTimeL2 = strtotime($feedingTimeL2) -
+                                                //             strtotime('00:00:00') +
+                                                //             strtotime($duration[0]) -
+                                                //             strtotime('00:00:00');
+                                                //     }
+                                                // }
+
+                                                $feedingTimeL1 = 0;
+                                                $feedingTimeL12 = 0;
+                                                $feedingTimeL2 = 0;
+
+                                                foreach ($feedingDurationData[$no_batch] ?? [] as $name => $duration) {
+                                                    if (stripos($name, 'FEEDING') === false) {
+                                                        continue;
+                                                    }
+
+                                                    if ($duration == null) {
+                                                        continue;
+                                                    }
+
+                                                    // Konversi durasi HH:MM:SS menjadi detik
+                                                    $parts = explode(':', $duration);
+
+                                                    $seconds = ((int) $parts[0] * 3600)
+                                                        + ((int) $parts[1] * 60)
+                                                        + (int) $parts[2];
+
+                                                    if (str_contains($name, 'L1-2+')) {
+                                                        $feedingTimeL12 += $seconds;
+                                                    } elseif (str_contains($name, 'L1+')) {
+                                                        $feedingTimeL1 += $seconds;
+                                                    } elseif (str_contains($name, 'L2+')) {
+                                                        $feedingTimeL2 += $seconds;
+                                                    }
+                                                }
+
+                                                // Konversi kembali menjadi HH:MM:SS
+                                                $feedingTimeL1Formatted = sprintf(
+                                                    '%02d:%02d:%02d',
+                                                    floor($feedingTimeL1 / 3600),
+                                                    floor(($feedingTimeL1 % 3600) / 60),
+                                                    $feedingTimeL1 % 60
+                                                );
+
+                                                $feedingTimeL12Formatted = sprintf(
+                                                    '%02d:%02d:%02d',
+                                                    floor($feedingTimeL12 / 3600),
+                                                    floor(($feedingTimeL12 % 3600) / 60),
+                                                    $feedingTimeL12 % 60
+                                                );
+
+                                                $feedingTimeL2Formatted = sprintf(
+                                                    '%02d:%02d:%02d',
+                                                    floor($feedingTimeL2 / 3600),
+                                                    floor(($feedingTimeL2 % 3600) / 60),
+                                                    $feedingTimeL2 % 60
+                                                );
+
+                                                $longestFeedingTime = max($feedingTimeL1, $feedingTimeL12, $feedingTimeL2);
+
+                                                $longestFeedingTimeFormatted = sprintf(
+                                                    '%02d:%02d:%02d',
+                                                    floor($longestFeedingTime / 3600),
+                                                    floor(($longestFeedingTime % 3600) / 60),
+                                                    $longestFeedingTime % 60
+                                                );
+
                                                 $weighingDischargeTime = '00:00:30';
 
                                                 foreach ($durationData[$no_batch] ?? [] as $name => $duration) {
@@ -214,7 +310,7 @@
                                                         <td><?= $batch['code_formula'] ?></td>
                                                         <td><?= $batch['no_spk'] ?></td>
                                                         <td><?= $batch['no_batch'] ?></td>
-                                                        <td><?= $feedingTime ?></td>
+                                                        <td><?= $longestFeedingTimeFormatted ?></td>
                                                         <td><?= $weighingDischargeTime ?></td>
                                                         <td><?= $mixingTime ?></td>
                                                         <td><?= $underhopperDischargeTime ?></td>
