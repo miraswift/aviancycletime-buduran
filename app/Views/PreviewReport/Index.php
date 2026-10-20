@@ -169,11 +169,25 @@
 
                                                 $totalMat = $mat1101 + $mat1102 + $mat1103 + $mat1104 + $mat1201 + $mat1202 + $mat2203 + $mat2204 + $mat2205;
 
-                                                $mixingTime = $durationData[$no_batch]['MIXING'] ?? '00:00:00';
+                                                $mixingTime = '00:00:00';
+
+                                                foreach ($durationData[$no_batch] ?? [] as $key => $value) {
+                                                    if (str_starts_with($key, 'MIXING')) {
+                                                        $mixingTime = $value;
+                                                        break;
+                                                    }
+                                                }
 
                                                 // $weighingDischargeTime = $durationData[$no_batch]['WEIGHING DISCHARGE'] ?? '00:00:30';
 
-                                                $underhopperDischargeTime = $durationData[$no_batch]['UNDERHOPPER DISCHARGE'] ?? '00:00:40';
+                                                $underhopperDischargeTime = '00:00:40';
+
+                                                foreach ($durationData[$no_batch] ?? [] as $key => $value) {
+                                                    if (str_starts_with($key, 'UNDERHOPPER DISCHARGE')) {
+                                                        $underhopperDischargeTime = $value;
+                                                        break;
+                                                    }
+                                                }
 
                                                 $feedingTime = '00:00:00';
 
