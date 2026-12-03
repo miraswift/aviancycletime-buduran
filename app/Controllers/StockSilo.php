@@ -89,7 +89,7 @@ class StockSilo extends BaseController
                 $line_equipment = ["L1-2"];
                 break;
             case "1202":
-                $name_equipment = "FEEDING SEMEN PUTI";
+                $name_equipment = "FEEDING SEMEN PUTIH";
                 $line_equipment = ["L1-2"];
                 break;
             case "1203":
